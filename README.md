@@ -188,8 +188,59 @@ Meta-arguments are special arguments that can be used with any resource type to 
 Custom conditions allow you to define validation logic within resources and data sources to ensure infrastructure meets specific requirements.
 
 - **precondition**: Evaluates a condition **before** an action (like an update or creation) is taken on the resource. It ensures the environment or inputs are valid before proceeding.
+  **Usage**: Ensures that inputs or the surrounding environment meet certain criteria before Terraform proceeds.
+  **Example Use Cases**:
+      Verify that a variable value is within an acceptable range.
+      Ensure a required resource exists before deploying dependent resources.
+      Check that an input string matches a specific format.
+      
+  ```
+  resource "aws_instance" "example" {
+      ami           = var.ami_id
+      instance_type = var.instance_type
+
+      lifecycle {
+        precondition {
+          condition     = var.instance_type != "t2.micro"
+          error_message = "t2.micro instances are not allowed for this environment."
+        }
+      }
+    }
+    ```
 - **postcondition**: Evaluates a condition **after** the resource is processed. It checks that the resulting state or attributes of the resource are what was expected.
+    **Usage**: Ensures the resulting state or attributes of the resource match the expected outcomes.
+    **Example Use Cases:**
+        Verify that a resource attribute (like a tag or security group rule) matches policy.
+        Ensure output values comply with expected naming or configuration standards.
+```
+resource "aws_s3_bucket" "example" {
+  bucket = var.bucket_name
+
+  lifecycle {
+    postcondition {
+      condition     = self.bucket_prefix == "prod-"
+      error_message = "S3 bucket must start with 'prod-' to align with naming convention."
+      }
+    }
+  }
+```
 - **Validation**: If a condition fails, Terraform stops the operation and displays a custom error message, preventing invalid infrastructure states.
+    **Usage**: Prevents invalid configurations by enforcing rules directly within variable definitions.
+    **Example Use Cases:**
+        Validate acceptable region names or CIDR block formats.
+        Restrict allowed values for environment or deployment type.
+```
+variable "environment" {
+  description = "Deployment environment"
+  type        = string
+
+  validation {
+    condition     = contains(["dev", "stage", "prod"], var.environment)
+    error_message = "Environment must be one of: dev, stage, or prod."
+  }
+}
+
+```
 
 ### Addressing Provider, Data, and Resource Blocks
 
