@@ -188,7 +188,9 @@ Meta-arguments are special arguments that can be used with any resource type to 
 Custom conditions allow you to define validation logic within resources and data sources to ensure infrastructure meets specific requirements.
 
 - **precondition**: Evaluates a condition **before** an action (like an update or creation) is taken on the resource. It ensures the environment or inputs are valid before proceeding.
+
   **Usage**: Ensures that inputs or the surrounding environment meet certain criteria before Terraform proceeds.
+
   **Example Use Cases**:
       Verify that a variable value is within an acceptable range.
       Ensure a required resource exists before deploying dependent resources.
@@ -208,7 +210,9 @@ Custom conditions allow you to define validation logic within resources and data
     }
     ```
 - **postcondition**: Evaluates a condition **after** the resource is processed. It checks that the resulting state or attributes of the resource are what was expected.
+    
     **Usage**: Ensures the resulting state or attributes of the resource match the expected outcomes.
+    
     **Example Use Cases:**
         Verify that a resource attribute (like a tag or security group rule) matches policy.
         Ensure output values comply with expected naming or configuration standards.
@@ -225,7 +229,9 @@ resource "aws_s3_bucket" "example" {
   }
 ```
 - **Validation**: If a condition fails, Terraform stops the operation and displays a custom error message, preventing invalid infrastructure states.
+    
     **Usage**: Prevents invalid configurations by enforcing rules directly within variable definitions.
+    
     **Example Use Cases:**
         Validate acceptable region names or CIDR block formats.
         Restrict allowed values for environment or deployment type.
